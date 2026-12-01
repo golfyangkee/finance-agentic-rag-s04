@@ -71,7 +71,13 @@ def rrf(rankings: list[list[str]], k: int = RRF_K) -> dict[str, float]:
     # 목록마다 순위 r(1부터)인 문서에 1 / (k + r) 을 더한다. 여러 목록에 나오면 그만큼 더해진다.
     # 점수는 쓰지 않는다. 순위만 쓴다. 왜 점수를 정규화해 더하지 않는지는 이 파일 맨 위에 있다.
     # k=60 은 관례값이다. 순위 1과 2의 차이를 얼마나 크게 볼지를 정한다(k 가 작을수록 1등이 압도한다).
-    raise NotImplementedError("TODO: rrf 를 구현하세요")
+    scores: dict[str, float] = {}
+
+    for ranking in rankings:
+        for rank, chunk_id in enumerate(ranking, start=1):
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + 1 / (k + rank)
+
+    return scores    
 
 
 def _hydrate(chunk_id: str, score: float) -> dict:
@@ -103,4 +109,46 @@ def search(query: str, k: int = 10, *, candidates: int = 50,
     # 가 돌려주는 (chunk_id, 점수) 목록)의 순위를 rrf 로 합쳐, 점수 내림차순 상위 k 개를 _hydrate(chunk_id, 점수) 로 돌려준다.
     # 생각할 것 하나: flt 가 있을 때 BM25 결과를 그대로 써도 되는가. BM25 인덱스는 Qdrant 밖에 있어 필터를 모른다.
     #   dense_hits 의 원소에는 "doc_id" 가 있고, _by_id()[chunk_id]["doc_id"] 로 BM25 청크의 문서를 알 수 있다.
-    raise NotImplementedError("TODO: search 의 합치기를 구현하세요")
+    """
+    # 내꺼
+    dense_ranking = [hit["chunk_id"] for hit in dense_hits]
+    rankings = [dense_ranking]
+
+    if use_bm25:
+        bm25_hits = _bm25().search(query, k=candidates, tokenizer=tokenize)
+
+        if flt is not None:
+            allowed_doc_ids = {hit["doc_id"] for hit in dense_hits}
+            bm25_hits = [
+                (chunk_id, score)
+                for chunk_id, score in bm25_hits
+                if _by_id().get(chunk_id, {}).get("doc_id") in allowed_doc_ids
+            ]
+
+        rankings.append([chunk_id for chunk_id, score in bm25_hits])
+
+    scores = rrf(rankings)
+
+    return [
+        _hydrate(chunk_id, score)
+        for chunk_id, score in sorted(
+            scores.items(), key=lambda item: item[1], reverse=True
+        )[:k]
+    ]
+   """
+    
+    rankings = [[h["chunk_id"] for h in dense_hits]]
+
+    if use_bm25:
+        bm = _bm25().search(query, k=candidates, tokenizer=tokenize)
+        allowed = None
+        if flt is not None:
+            # BM25 는 Qdrant 밖이라 필터를 모른다. Dense 가 필터로 좁힌 문서 집합으로 제한한다.
+            allowed = {h["doc_id"] for h in dense_hits}
+        ids = [cid for cid, _ in bm
+               if allowed is None or _by_id().get(cid, {}).get("doc_id") in allowed]
+        rankings.append(ids)
+
+    fused = rrf(rankings)
+    order = sorted(fused.items(), key=lambda x: -x[1])[:k]
+    return [_hydrate(cid, sc) for cid, sc in order]

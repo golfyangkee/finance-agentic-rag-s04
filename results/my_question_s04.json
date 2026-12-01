@@ -1,0 +1,77 @@
+{
+  "id": "Q1",
+  "source": "개인 질문",
+  "question": "법제처 실손의료보험에 따르면 생년월일이 1995년 10월 30일이고 계약일이 2026년 11월 23일일 경우 보험 나이는 어떻게 되나요?",
+  "gold_chunk_ids": [
+    "law_silson_std_pdf#제21조#6"
+  ],
+  "quotes": {
+    "law_silson_std_pdf#제21조#6": "②제1항의 보험나이는 계약일 현재 피보험자의 실제 만 나이를 기준으로 6개월 미만의 끝수는 버리고 6개월 이상의 끝수는 1년으로 하여 계산하며"
+  },
+  "chunk_count": 3694,
+  "runs": {
+    "Dense": {
+      "first_rank": 3,
+      "ranks_by_gold": {
+        "law_silson_std_pdf#제21조#6": 3
+      },
+      "top_ids": [
+        "law_silson_std_pdf#제23조#5",
+        "sonsa_silson_std_2024#제21조#1",
+        "law_silson_std_pdf#제21조#6",
+        "law_silson_std_pdf#제21조#5",
+        "law_silson_std_pdf#제21조#1",
+        "knia_18259#제11조#2",
+        "abl_cancer_2404#제23조#2",
+        "knia_7000#제11조#2",
+        "sf_silson_2605#제23조#2",
+        "db_silson_2101#제12조#12"
+      ],
+      "elapsed_ms": 76562.0,
+      "reranked": null
+    },
+    "RRF": {
+      "first_rank": 4,
+      "ranks_by_gold": {
+        "law_silson_std_pdf#제21조#6": 4
+      },
+      "top_ids": [
+        "law_silson_std_pdf#제23조#5",
+        "knia_18259#제11조#2",
+        "sonsa_silson_std_2024#제21조#1",
+        "law_silson_std_pdf#제21조#6",
+        "law_silson_std_pdf#제21조#5",
+        "law_silson_std_pdf#제21조#1",
+        "sf_silson_2605#제22조#2",
+        "sf_silson_2605#제4조#40",
+        "law_fcpa_xml#제1조#7",
+        "law_fcpa_xml#제1조#8"
+      ],
+      "elapsed_ms": 2388.5,
+      "reranked": null
+    },
+    "리랭커": {
+      "first_rank": 1,
+      "ranks_by_gold": {
+        "law_silson_std_pdf#제21조#6": 1
+      },
+      "top_ids": [
+        "law_silson_std_pdf#제21조#6",
+        "sonsa_silson_std_2024#제21조#1",
+        "law_silson_std_pdf#제21조#5",
+        "law_silson_std_pdf#제23조#5",
+        "sf_silson_2605#제22조#2",
+        "law_silson_std_pdf#제21조#1",
+        "knia_18259#제11조#2",
+        "sf_silson_2605#제4조#40",
+        "law_fcpa_xml#제1조#7",
+        "law_fcpa_xml#제1조#8"
+      ],
+      "elapsed_ms": 83187.3,
+      "reranked": true
+    }
+  },
+  "candidates": 10,
+  "s03_dense_rank": 3,
+  "same_evidence": true
+}

@@ -1,0 +1,23 @@
+{
+ "n_questions": 10,
+ "rows": [
+  {
+   "candidates": 10,
+   "recall@1": 0.8,
+   "recall@5": 0.9,
+   "mrr": 0.8667,
+   "latency_ms_avg": 73704.1,
+   "rerank_ms_avg": 72160.1,
+   "ms_per_candidate": 7216.01
+  },
+  {
+   "candidates": 20,
+   "recall@1": 0.8,
+   "recall@5": 0.9,
+   "mrr": 0.8611,
+   "latency_ms_avg": 135911.9,
+   "rerank_ms_avg": 135087.0,
+   "ms_per_candidate": 6754.35
+  }
+ ]
+}

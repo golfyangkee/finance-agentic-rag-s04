@@ -62,7 +62,64 @@ def tokenize(text: str, *, expand: bool = False) -> list[str]:
     #   normalize_articles · ARTICLE_TOKEN · NUMERIC · _kiwi() (사용자 사전) · KEEP_TAGS · expand_query_terms
     # Kiwi 토큰은 .form(글자)과 .tag(품사)를 갖는다. 어떤 재료를 어떤 순서로 쓸지는 직접 정한다.
     # 순서가 틀리면 어느 테스트가 빨개지는지가 힌트다. expand 는 질의에만 쓴다(문서 쪽은 확장하지 않는다).
-    raise NotImplementedError("TODO: tokenize 를 구현하세요")
+    """
+    # 내꺼 8 failed 나옴
+    # 글을 BM25 토큰 목록으로 만든다.
+
+    # 1. 빈 문자열 처리
+    if not text or not text.strip():
+        return []
+
+    # 2. 조항 번호 정규화
+    text = normalize_articles(text)
+
+    # 3. 조항 번호 추출
+    article_tokens = ARTICLE_TOKEN.findall(text)
+
+    # 4. 숫자 토큰 추출
+    numeric_tokens = NUMERIC.findall(text)
+
+    # 5. Kiwi 형태소 분석
+    kiwi = _kiwi()
+    morph_tokens = []
+
+    for token in kiwi.tokenize(text):
+        if token.tag in KEEP_TAGS:
+            morph_tokens.append(token.form)
+
+    # 6. 조항 번호와 숫자는 형태소 분석 결과에서 제외
+    morph_tokens = [
+        token for token in morph_tokens
+        if not ARTICLE_TOKEN.fullmatch(token)
+        and not NUMERIC.fullmatch(token)
+    ]
+
+    # 7. 토큰 결합
+    tokens = article_tokens + numeric_tokens + morph_tokens
+
+    # 8. 중복 제거 (순서 유지)
+    tokens = list(dict.fromkeys(tokens))
+
+    # 9. 질의일 때만 별칭 확장
+    if expand:
+        tokens = expand_query_terms(tokens)
+
+    return tokens
+   """
+    
+    # 쌤꺼 7 failed 나옴
+    text = normalize_articles(text)
+    tokens: list[str] = re.findall(r"제\d+조(?:의\d+)?", text)
+    tokens += NUMERIC.findall(text)
+    for tok in _kiwi().tokenize(text):
+        if tok.tag in KEEP_TAGS and len(tok.form) > 1:
+            tokens.append(tok.form)
+        elif tok.tag in ("SN", "SL") and tok.form:
+            tokens.append(tok.form)
+    if expand:
+        for extra in expand_query_terms(text):
+            tokens += tokenize(extra)
+    return tokens
 
 
 def whitespace_tokenize(text: str) -> list[str]:
